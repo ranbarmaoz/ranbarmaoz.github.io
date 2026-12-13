@@ -38,6 +38,9 @@ The daily email to Ran includes this table with current values, completed and re
 | T-09 | LinkedIn profile upgrade | Claude | Ran | P1 | done | Headline, About, Projects (4), skills (4 added), Featured link to the portfolio with social card - 2026-12-13. |
 | T-10 | Technical articles (one per project) | Claude | Ran | P2 | todo | |
 | T-12 | LinkedIn: add ClassRadar to the Experience section | Claude | Ran | P1 | in review | The Magshimim role description on LinkedIn already describes ClassRadar ("Conceived, created, and currently manage ClassRadar..."). Waiting for Ran: is that enough, or a separate entry? |
+| T-13 | Polish the three Hebrew articles, then translate to English | Claude | Ran | P1 | todo | Drafts: https://claude.ai/artifact/99boFB1TNv578sw11XZJZx |
+| T-14 | Viral launch plan for the post: honest research, English vs Hebrew, audience and keywords, LinkedIn paid promotion costs | Claude | Ran | P1 | todo | Requested 2026-12-13 |
+| T-15 | Rework the MindDrop launch video: smooth images, close-up how-to, unique value vs an alarm clock, beta-group call to action | Claude | Ran | P0 | todo | Requested 2026-12-13 |
 | T-11 | Full portfolio review | Claude | Ran | P2 | todo | |
 
 ## Details
