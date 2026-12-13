@@ -1,6 +1,6 @@
 # TASKS.md — Central task list
 
-Rules are in [`AGENTS.md`](AGENTS.md). Claude executes all tasks; Ran reviews and merges. GPT comments are advisory.
+Rules are in [`AGENTS.md`](AGENTS.md). Claude executes and merges; Ran approves anything published under his name outside GitHub. GPT comments are advisory.
 
 ## Goals and KPIs
 

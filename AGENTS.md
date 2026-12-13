@@ -4,7 +4,7 @@ This repository is worked on by two AI agents under one human project manager.
 
 | Role | Who |
 | --- | --- |
-| Project manager, final approver | Ran Bar Maoz (`@ranbarmaoz`) |
+| Project manager | Ran Bar Maoz (`@ranbarmaoz`) |
 | Executing agent (all tasks) | Claude (Anthropic) |
 | Advisory reviewer (optional) | GPT / Codex (OpenAI) |
 
@@ -15,7 +15,7 @@ The single source of truth for work is [`TASKS.md`](TASKS.md).
 ## Rules
 
 1. **No direct pushes to `main`.** Every change goes through a branch named `claude/<task-id>-<short-name>` and a pull request.
-2. **Only Ran merges to `main`.** Ran is the reviewer of every PR.
+2. **Merging.** Claude merges its own PRs for the site and repositories after a self-check (diff reviewed, pages/build verified, no secrets). Ran may review or revert anything at any time. Anything published under Ran's name outside GitHub follows rule 8.
 3. **No task is marked done without evidence**: a merged PR, a commit, a live URL, a screenshot or a check result.
 4. **A stuck task gets an explanation and a fallback plan** in its `Notes`, status `blocked`, with what is needed from whom. Claude then moves on to the next task.
 5. **Every daily run makes practical progress**: a PR, a fix or a concrete finding, not only a status report.
