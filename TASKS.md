@@ -29,7 +29,7 @@ The daily email to Ran includes this table with current values, completed and re
 | --- | --- | --- | --- | --- | --- | --- |
 | T-01 | Set up coordination: `AGENTS.md`, `TASKS.md`, daily schedule | Claude | Ran | P0 | done | PR #1, daily scheduled run |
 | T-02 | Google Search Console: verification file, sitemap, request indexing | Claude | Ran | P0 | in progress | PR #2; property verified, sitemap submitted, homepage indexing requested 2026-12-13 |
-| T-03 | Technical SEO for the site: titles, descriptions, structured data, internal links | Claude | Ran | P1 | todo | |
+| T-03 | Technical SEO for the site: titles, descriptions, structured data, internal links | Claude | Ran | P1 | done | 2026-12-13: Open Graph and Twitter tags with a 1200x630 social card on every page; SoftwareApplication and BreadcrumbList JSON-LD on project pages linked to the homepage Person (@id); sitemap with lastmod. |
 | T-04 | Google Maps API key in MyTzadik: move out of source code | Claude | Ran | P0 | done | Key moved to env var (MyTzadikClientWeb PR #1). Old key is not in Ran's Google Cloud projects; belongs to the project partner, who should delete it. |
 | T-05 | Audit all public repositories (quality, secrets, READMEs, About fields) | Claude | Ran | P1 | todo | |
 | T-06 | Publish TipatMazal source as a public repository | Claude | Ran | P1 | done | Public since 2026-12-13 with Ran's approval: full-history secret scan clean, tsc clean, 6/6 test suites, build passes. https://github.com/ranbarmaoz/TipatMazal |
