@@ -2,7 +2,28 @@
 
 Rules are in [`AGENTS.md`](AGENTS.md). Claude executes all tasks; Ran reviews and merges. GPT comments are advisory.
 
-**Goal:** a Google search for "Ran Bar Maoz" / "רן בר מעוז" shows a software engineer and product builder, with real projects as proof.
+## Goals and KPIs
+
+**Project goal:** when someone searches for "Ran Bar Maoz" or "רן בר מעוז", they find a software engineer and product builder, with real projects as proof.
+
+**Target dates:** core work done by **2027-01-03** (3 weeks). Google results measured until **2027-01-31**, because indexing takes time.
+
+| # | KPI | How measured | Baseline 2026-12-13 | Target | Due |
+| --- | --- | --- | --- | --- | --- |
+| K1 | Portfolio or GitHub in the top 3 Google results for "Ran Bar Maoz" | Manual search, logged-out browser | Not found | Top 3 | 2027-01-31 |
+| K2 | Same for "רן בר מעוז" | Manual search | Not found | Top 3 | 2027-01-31 |
+| K3 | Site pages indexed by Google | Search Console → Pages | 0 / 5 | 5 / 5 | 2027-01-10 |
+| K4 | Search impressions for name queries | Search Console → Performance | 0 | > 0 and rising | 2027-01-31 |
+| K5 | Public project repos with a full README, About, topics and website link | Repo audit (T-05) | 2 / 4 | 4 / 4 | 2026-12-27 |
+| K6 | Exposed secrets in public repos | Secret scan (T-04, T-05) | 1 (Google Maps key) | 0 | 2026-12-20 |
+| K7 | Projects with a page plus a live demo or public code | Site check | 3 / 4 (TipatMazal code not public) | 4 / 4 | 2027-01-03 |
+| K8 | LinkedIn aligned with the site (headline, About, Projects, links) | Checklist (T-09) | No | Yes | 2026-12-27 |
+| K9 | Technical articles published | Links (T-10) | 0 | 2 | 2027-01-03 |
+| K10 | Daily runs that produce real progress (a PR or a concrete finding) | Daily email | — | ≥ 90% | ongoing |
+
+The daily email to Ran includes this table with current values, completed and remaining tasks, and what is needed from Ran.
+
+## Tasks
 
 | ID | Task | Owner | Reviewer | Priority | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
