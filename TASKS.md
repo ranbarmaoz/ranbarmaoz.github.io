@@ -32,11 +32,12 @@ The daily email to Ran includes this table with current values, completed and re
 | T-03 | Technical SEO for the site: titles, descriptions, structured data, internal links | Claude | Ran | P1 | todo | |
 | T-04 | Google Maps API key in MyTzadik: move out of source code | Claude | Ran | P0 | done | Key moved to env var (MyTzadikClientWeb PR #1). Old key is not in Ran's Google Cloud projects; belongs to the project partner, who should delete it. |
 | T-05 | Audit all public repositories (quality, secrets, READMEs, About fields) | Claude | Ran | P1 | todo | |
-| T-06 | Publish TipatMazal source as a public repository | Claude | Ran | P1 | in review | Repo created by GPT (commit 9334d95); Claude: secret scan clean, tsc clean, 6/6 test suites pass, build passes, README rewritten (TipatMazal PR #1). Waiting for Ran's OK to make it public. |
+| T-06 | Publish TipatMazal source as a public repository | Claude | Ran | P1 | done | Public since 2026-12-13 with Ran's approval: full-history secret scan clean, tsc clean, 6/6 test suites, build passes. https://github.com/ranbarmaoz/TipatMazal |
 | T-07 | Decide what to do with the old `my_repo` | Ran | Claude | P1 | done | Made private on 2026-12-13 (Ran approved). |
-| T-08 | Visual upgrade of the portfolio site, with screenshots | Claude | Ran | P1 | in progress | PR #3 (shared stylesheet, MindDrop banner, by GPT); screenshots pending |
+| T-08 | Visual upgrade of the portfolio site, with screenshots | Claude | Ran | P1 | in progress | PR #3 (shared CSS by GPT); screenshots for MindDrop, TipatMazal, ClassRadar added with extra privacy blur (this PR). Next: visual check on mobile and desktop. |
 | T-09 | LinkedIn profile upgrade | Claude | Ran | P1 | todo | |
 | T-10 | Technical articles (one per project) | Claude | Ran | P2 | todo | |
+| T-12 | LinkedIn: add ClassRadar to the Experience section | Claude | Ran | P1 | todo | Requested by Ran 2026-12-13 |
 | T-11 | Full portfolio review | Claude | Ran | P2 | todo | |
 
 ## Details
