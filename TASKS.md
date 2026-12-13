@@ -13,7 +13,7 @@ Owner and reviewer rules are in [`AGENTS.md`](AGENTS.md). Only Ran merges to `ma
 | T-05 | Audit all public repositories (quality, secrets, READMEs, About fields) | Claude | GPT | P1 | todo | |
 | T-06 | Publish TipatMazal source as a public repository | Claude | GPT | P1 | blocked | |
 | T-07 | Decide what to do with the old `my_repo` | Ran | Claude | P1 | todo | |
-| T-08 | Visual upgrade of the portfolio site, with screenshots | GPT | Claude | P1 | todo | |
+| T-08 | Visual upgrade of the portfolio site, with screenshots | GPT | Claude | P1 | in progress | Shared stylesheet and project identity (this PR); screenshots pending |
 | T-09 | LinkedIn profile upgrade | GPT | Claude | P1 | todo | |
 | T-10 | Technical articles (one per project) | GPT | Claude | P2 | todo | |
 | T-11 | Full portfolio review | Claude + GPT | Each other | P2 | todo | |
