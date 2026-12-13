@@ -30,10 +30,10 @@ The daily email to Ran includes this table with current values, completed and re
 | T-01 | Set up coordination: `AGENTS.md`, `TASKS.md`, daily schedule | Claude | Ran | P0 | done | PR #1, daily scheduled run |
 | T-02 | Google Search Console: verification file, sitemap, request indexing | Claude | Ran | P0 | in progress | PR #2; property verified, sitemap submitted, homepage indexing requested 2026-12-13 |
 | T-03 | Technical SEO for the site: titles, descriptions, structured data, internal links | Claude | Ran | P1 | todo | |
-| T-04 | Google Maps API key in MyTzadik: move out of source code | Claude | Ran | P0 | todo | |
+| T-04 | Google Maps API key in MyTzadik: move out of source code | Claude | Ran | P0 | done | Key moved to env var (MyTzadikClientWeb PR #1). Old key is not in Ran's Google Cloud projects; belongs to the project partner, who should delete it. |
 | T-05 | Audit all public repositories (quality, secrets, READMEs, About fields) | Claude | Ran | P1 | todo | |
-| T-06 | Publish TipatMazal source as a public repository | Claude | Ran | P1 | blocked | |
-| T-07 | Decide what to do with the old `my_repo` | Ran | Claude | P1 | todo | |
+| T-06 | Publish TipatMazal source as a public repository | Claude | Ran | P1 | in review | Repo created by GPT (commit 9334d95); Claude: secret scan clean, tsc clean, 6/6 test suites pass, build passes, README rewritten (TipatMazal PR #1). Waiting for Ran's OK to make it public. |
+| T-07 | Decide what to do with the old `my_repo` | Ran | Claude | P1 | done | Made private on 2026-12-13 (Ran approved). |
 | T-08 | Visual upgrade of the portfolio site, with screenshots | Claude | Ran | P1 | in progress | PR #3 (shared stylesheet, MindDrop banner, by GPT); screenshots pending |
 | T-09 | LinkedIn profile upgrade | Claude | Ran | P1 | todo | |
 | T-10 | Technical articles (one per project) | Claude | Ran | P2 | todo | |
