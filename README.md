@@ -8,8 +8,8 @@ Portfolio site of **Ran Bar Maoz (רן בר מעוז)**, software engineer and p
 
 | Project | What it is | Links |
 | --- | --- | --- |
-| MindDrop | Hebrew-first Android task capture with local-first storage and native alarms | [Page](https://ranbarmaoz.github.io/projects/minddrop.html) · [Code](https://github.com/ranbarmaoz/MindDrop-Android) |
-| TipatMazal | Weather decision support for short outdoor activity windows (TypeScript, Supabase, Web Push) | [Page](https://ranbarmaoz.github.io/projects/tipatmazal.html) · [Live app](https://tipatmazal.pages.dev/) · [Code](https://github.com/ranbarmaoz/TipatMazal) |
+| MindDrop | Hebrew-first Android task capture with local-first storage and native alarms | [Page](https://ranbarmaoz.github.io/projects/minddrop.html) · [Android beta](https://is.gd/minddrop) |
+| TipatMazal | Weather decision support for short outdoor activity windows (TypeScript, Supabase, Web Push) | [Page](https://ranbarmaoz.github.io/projects/tipatmazal.html) · [Live app](https://tipatmazal.pages.dev/) |
 | ClassRadar | AI-assisted early-warning analytics for educators (organizational project, code not public) | [Page](https://ranbarmaoz.github.io/projects/classradar.html) |
 | MyTzadik | React web client with location search, maps and route planning | [Page](https://ranbarmaoz.github.io/projects/mytzadik.html) · [Code](https://github.com/ranbarmaoz/MyTzadikClientWeb) |
 
