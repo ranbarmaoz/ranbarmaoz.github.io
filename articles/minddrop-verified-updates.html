@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public app, private code: how MindDrop verifies its own updates | Ran Bar Maoz</title>
+<meta name="description" content="Engineering note by Ran Bar Maoz (רן בר מעוז): how the MindDrop Android beta ships outside Google Play from a private repository, and the four checks the app runs before it installs an update.">
+<link rel="canonical" href="https://ranbarmaoz.github.io/articles/minddrop-verified-updates.html">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Public app, private code: how MindDrop verifies its own updates">
+<meta property="og:description" content="How the MindDrop Android beta ships outside Google Play from a private repository, and the checks the app runs before it installs an update.">
+<meta property="og:url" content="https://ranbarmaoz.github.io/articles/minddrop-verified-updates.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Ran Bar Maoz">
+<meta property="og:image" content="https://ranbarmaoz.github.io/projects/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Ran Bar Maoz">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Public app, private code: how MindDrop verifies its own updates","description":"How the MindDrop Android beta ships outside Google Play from a private repository, and the checks the app runs before it installs an update.","datePublished":"2026-12-17","dateModified":"2026-12-17","inLanguage":"en","url":"https://ranbarmaoz.github.io/articles/minddrop-verified-updates.html","mainEntityOfPage":"https://ranbarmaoz.github.io/articles/minddrop-verified-updates.html","image":"https://ranbarmaoz.github.io/projects/assets/social-card.png","author":{"@type":"Person","@id":"https://ranbarmaoz.github.io/#person","name":"Ran Bar Maoz","alternateName":["Ran Bar-Maoz","רן בר מעוז"],"url":"https://ranbarmaoz.github.io/"},"about":{"@type":"SoftwareApplication","name":"MindDrop","operatingSystem":"Android","url":"https://ranbarmaoz.github.io/projects/minddrop.html"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Ran Bar Maoz","item":"https://ranbarmaoz.github.io/"},{"@type":"ListItem","position":2,"name":"MindDrop","item":"https://ranbarmaoz.github.io/projects/minddrop.html"},{"@type":"ListItem","position":3,"name":"Verified updates","item":"https://ranbarmaoz.github.io/articles/minddrop-verified-updates.html"}]}</script>
+<link rel="stylesheet" href="/projects/assets/portfolio.css">
+</head>
+<body>
+<nav aria-label="Main navigation"><a class="brand" href="/">RAN BAR MAOZ</a><div class="navlinks"><a href="/#projects">All projects</a><a href="/projects/minddrop.html">MindDrop</a><a href="https://github.com/ranbarmaoz" rel="me">GitHub</a></div></nav>
+<main>
+<header class="hero"><p class="eyebrow">Engineering note · Android · Release engineering</p>
+<h1>Public app, private code: how MindDrop verifies its own updates</h1>
+<p class="lead">MindDrop is a Hebrew-first Android reminder app in public beta. It is distributed as a signed APK outside Google Play, and its source code is private. This note explains how updates reach users without a public repository, and what the app checks before it agrees to install one.</p>
+<p class="muted">Ran Bar Maoz | רן בר מעוז · December 2026</p></header>
+
+<section class="section"><h2>The constraint</h2><p class="lead">Two goals pull in different directions. The product should be easy to get and keep current: anyone can download the beta, and installed copies should update themselves. The code should stay closed. A common shortcut for side-loaded apps is to point the updater at a public repository's release page. That would tie the product to a public repository, so MindDrop does not do it.</p></section>
+
+<section class="section"><h2>Where updates come from</h2><p class="lead">Releases live in the app's own back end, next to the sync service, not in the source repository. Each release has a record with its version code, file size and SHA-256 hash. The first download uses a short public link that resolves, through a back-end function, to a time-limited signed URL for the current APK. The in-app updater reads the latest release record and downloads the file from the same storage. Making the repository private therefore changed nothing for users: the download link and the updater kept working.</p></section>
+
+<section class="section"><h2>Four checks before installing</h2><p class="lead">A file that arrives over the network is not trusted just because it came from the expected address. Before the app hands an update to Android's installer, it checks:</p>
+<ol class="lead">
+<li><strong>Size and hash.</strong> The file is hashed as it streams to disk, and both its size and its SHA-256 must match the release record. A truncated or altered download stops here.</li>
+<li><strong>Package ID.</strong> The APK must be MindDrop itself, not a different app with a similar name.</li>
+<li><strong>Higher version code.</strong> The update must be newer than what is installed, so an old build cannot be pushed back onto a device as an "update".</li>
+<li><strong>Same signing certificate.</strong> The APK's signers must equal the installed app's signers. An update signed by anyone else is refused.</li>
+</ol>
+<p class="lead">Android's package installer already rejects an update signed with a different key. Checking it in the app as well is defence in depth: the app refuses the file itself, before the system installer is ever involved.</p></section>
+
+<section class="section"><h2>Keeping the signing key continuous</h2><p class="lead">The last check only helps if every release is signed with the same key. Changing the key would mean that existing installs cannot upgrade in place and users would have to uninstall and lose local data. So the release documentation records the original certificate's SHA-256 fingerprint, and published builds are compared with it. The current beta is signed with the same certificate as the earliest published build.</p></section>
+
+<section class="section"><h2>Tests and release pipeline</h2><p class="lead">The update logic has its own automated test, next to a Node test suite for the app's logic layer (more than 170 tests passing in December 2026). Continuous integration builds the Android app from the main branch and runs a controlled release step. Alarms on a locked screen and under manufacturers' battery restrictions are still checked on physical devices, because emulators do not reproduce them reliably.</p></section>
+
+<section class="section"><h2>Takeaways</h2><ul class="lead">
+<li>Closed source and a public product are compatible, as long as distribution does not depend on the repository.</li>
+<li>Treat every downloaded update as untrusted until its hash, identity, version and signer have been checked.</li>
+<li>The signing key is part of the product. Losing or changing it breaks updates for every existing user, so keep its fingerprint on record and compare every build with it.</li>
+</ul>
+<div class="buttons"><a class="button primary" href="/projects/minddrop.html">MindDrop project page</a><a class="button" href="https://is.gd/minddrop">Download the Android beta (APK)</a></div></section>
+</main>
+<footer><a href="/">Back to portfolio</a> · <a href="https://github.com/ranbarmaoz" rel="me">GitHub</a></footer>
+</body></html>
