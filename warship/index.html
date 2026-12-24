@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קרב צוללות על מערך דו-ממדי</title>
+<style>
+:root{--bg:#0b2a40;--panel:#123a55;--cell:#1d6590;--cell2:#2479a8;--ink:#eef8ff;--soft:#a9cfe4;--accent:#ffd166;--hit:#ff6b4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;padding:14px;text-align:center}
+h1{margin:0 0 10px;font-size:26px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--panel);color:var(--ink)}
+button.on{background:var(--accent);color:#1b2b34;font-weight:700}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.gap{width:18px}
+#banner{font-size:24px;font-weight:700;min-height:66px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:Consolas,monospace}
+.call{color:var(--accent);font-size:36px}
+#msg{min-height:26px;color:var(--accent);font-size:18px;margin:4px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1>🚢 קרב צוללות</h1>
+
+<div class="bar">
+  <button id="practice">לתרגול: הצג את הלוח של המחשב</button>
+  <button id="real">משחק אמיתי: אל תראה מה יש למחשב</button>
+  <span class="gap"></span>
+  <button id="codeBtn">עם קוד</button>
+  <button id="restart">משחק חדש</button>
+</div>
+<div class="bar"><button id="turbo">אוקיי הבנתי את המשחק, תקתק אותי 😉</button></div>
+
+<div id="banner"></div>
+<style>
+#win{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:5;overflow:hidden}
+#win .card{position:relative;background:var(--accent);color:#1b2b34;border-radius:24px;padding:30px 44px;margin:16px;animation:pop .5s ease-out}
+#win h2{margin:6px 0;font-size:52px}
+#win .party{font-size:56px}
+#win button{font-size:20px;margin:10px 4px 0}
+#win span.drop{position:absolute;top:-60px;font-size:34px;animation:drop 2.6s linear infinite}
+@keyframes pop{from{transform:scale(.3)}70%{transform:scale(1.1)}}
+@keyframes drop{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+<div id="win" hidden>
+  <div class="rain"></div>
+  <div class="card" role="alert">
+    <div class="party">🎉🏆🎊</div>
+    <h2></h2>
+    <div class="party">🥳🚢💥</div>
+    <button id="again">משחק חדש</button>
+    <button id="close">לראות את הלוחות</button>
+  </div>
+</div>
+
+<style>
+#setup,#fire{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin:6px 0}
+.shot{direction:ltr;font:700 30px Consolas,monospace;display:flex;align-items:center;gap:4px;background:var(--panel);border-radius:12px;padding:6px 14px}
+.shot input{font:inherit;width:58px;text-align:center;border:3px solid var(--accent);border-radius:10px;padding:4px;background:#fff;color:#123}
+#error{color:#fff;background:#d7261e;font-size:30px;font-weight:700;border-radius:12px;padding:12px 18px;max-width:640px;margin:8px auto}
+#error small{display:block;font-size:20px}
+.outside .area{box-shadow:0 0 0 6px #ff2d20}
+.outside .nums{background:#d7261e;color:#fff;font-size:20px}
+.size{color:#ff8a80;font-size:20px;font-weight:700;margin-top:10px}
+#fire button{font-size:24px}
+[hidden]{display:none!important}
+</style>
+<div id="setup">
+  <button id="shuffle">פיזור אקראי</button>
+  <button id="manual">הצבה ידנית</button>
+  <button id="rotate" hidden></button>
+  <button id="go" class="on">מתחילים!</button>
+</div>
+<form id="fire" hidden autocomplete="off">
+  <span class="shot">board[<input id="row" inputmode="numeric" maxlength="2" aria-label="שורה">,
+    <input id="col" inputmode="numeric" maxlength="2" aria-label="עמודה">]</span>
+  <button class="on">אש! 🎯</button>
+</form>
+<div id="error" role="alert" hidden></div>
+<div id="msg" role="status"></div>
+
+<style>
+.boards{display:flex;gap:34px;justify-content:center;flex-wrap:wrap}
+.side h2{margin:6px 0;font-size:19px}
+.grid{direction:ltr;display:grid;grid-template-columns:28px min(82vw,360px);grid-template-rows:28px min(82vw,360px)}
+.nums{display:grid;color:var(--soft);font-weight:700;align-items:center;justify-items:center}
+.cols{grid-template-columns:repeat(5,1fr)}
+.rows{grid-template-rows:repeat(5,1fr)}
+.area{position:relative}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
+.cell{position:relative;border-radius:0;border:1px solid var(--bg);background:var(--cell);padding:0;overflow:hidden}
+.cell:nth-child(even){background:var(--cell2)}
+.cell:enabled:hover{outline:3px solid var(--accent);outline-offset:-3px}
+.cell:disabled{cursor:default}
+.subs,.fx{position:absolute;inset:0;pointer-events:none}
+.subs svg{position:absolute}
+.fx div{position:absolute;width:20%;height:20%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.boom{font-size:44px;background:radial-gradient(circle,#ffd16699 0,#ff6b4a66 45%,transparent 70%);}
+.boom.new{animation:boom .5s ease-out}
+.sea{background:#0f4d75;font-size:12px;font-weight:700;line-height:1.2}
+.sea.new{animation:fade .4s}
+.sea svg{width:90%;height:40%}
+@keyframes boom{from{transform:scale(.2)}60%{transform:scale(1.35)}to{transform:scale(1)}}
+@keyframes fade{from{opacity:0}}
+.target .area{box-shadow:0 0 0 4px var(--accent)}
+</style>
+<div class="boards">
+  <section class="side" id="mine"><h2>הלוח שלנו</h2></section>
+  <section class="side" id="pc"><h2>הלוח של המחשב</h2></section>
+</div>
+
+<style>
+#code{max-width:640px;margin:14px auto;text-align:left;direction:ltr;background:#d6f0ff;color:#10222e;border-radius:6px;padding:12px}
+#code pre{margin:0;font:600 15px "Roboto Mono",Consolas,monospace;white-space:pre-wrap}
+#copy{float:right;direction:rtl}
+</style>
+<div id="code" hidden><button id="copy">העתק קוד</button><pre></pre></div>
+
+<script>
+const N = 5, SIZES = [2, 3, 2];
+const $ = id => document.getElementById(id);
+const rand = n => Math.floor(Math.random() * n);
+const key = (r, c) => r + "," + c;
+let S;
+const seen = new Set();
+
+function cellsOf(s) {
+  return Array.from({ length: s.len }, (_, i) => s.vert ? [s.r + i, s.c] : [s.r, s.c + i]);
+}
+
+function fits(fleet, s) {
+  const taken = new Set(fleet.flatMap(cellsOf).map(p => key(...p)));
+  return cellsOf(s).every(([r, c]) => r < N && c < N && !taken.has(key(r, c)));
+}
+
+function randomFleet() {
+  const fleet = [];
+  for (const len of SIZES) {
+    let s;
+    do s = { len, r: rand(N), c: rand(N), vert: rand(2) === 1 };
+    while (!fits(fleet, s));
+    fleet.push(s);
+  }
+  return fleet;
+}
+
+function newGame(mode) {
+  return {
+    mode: mode || "real", turbo: false, closed: false, code: S ? S.code : false, phase: "setup",
+    mine: randomFleet(), pc: randomFleet(), vert: false,
+    onMine: {}, onPc: {}, target: null, last: null, outside: null, msg: "", winner: null
+  };
+}
+
+const hitAt = (fleet, r, c) => fleet.some(s => cellsOf(s).some(([a, b]) => a === r && b === c));
+const sunk = (s, shots) => cellsOf(s).every(p => shots[key(...p)]);
+const allSunk = (fleet, shots) => fleet.every(s => sunk(s, shots));
+
+function subSvg(s) {
+  const w = s.len * 100;
+  const body = `
+    <ellipse cx="${w / 2}" cy="60" rx="${w / 2 - 12}" ry="24" fill="#8b98a5" stroke="#2f3b46" stroke-width="4"/>
+    <path d="M${w / 2 - 26} 40 L${w / 2 - 18} 16 H${w / 2 + 14} L${w / 2 + 24} 40 Z" fill="#6f7d8a" stroke="#2f3b46" stroke-width="4"/>
+    <path d="M${w / 2} 16 V4 H${w / 2 + 14}" fill="none" stroke="#2f3b46" stroke-width="5"/>
+    <path d="M16 60 L4 38 V82 Z" fill="#5b6874" stroke="#2f3b46" stroke-width="4"/>
+    ${Array.from({ length: s.len }, (_, i) =>
+      `<circle cx="${50 + i * 100}" cy="60" r="8" fill="#ffd166" stroke="#2f3b46" stroke-width="3"/>`).join("")}`;
+  const box = s.vert ? `0 0 100 ${w}` : `0 0 ${w} 100`;
+  const inner = s.vert ? `<g transform="translate(100 0) rotate(90)">${body}</g>` : body;
+  return `<svg viewBox="${box}" style="left:${s.c * 20}%;top:${s.r * 20}%;width:${(s.vert ? 1 : s.len) * 20}%;height:${(s.vert ? s.len : 1) * 20}%">${inner}</svg>`;
+}
+
+const WAVES = `<svg viewBox="0 0 100 40" fill="none" stroke="#7fd4ff" stroke-width="5">
+  <path d="M5 10q11-10 22 0t22 0t22 0t22 0M5 30q11-10 22 0t22 0t22 0t22 0"/></svg>`;
+
+function buildBoard(side) {
+  const nums = Array.from({ length: N }, (_, i) => `<span>${i}</span>`).join("");
+  $(side).insertAdjacentHTML("beforeend", `<div class="grid"><span></span><div class="nums cols">${nums}</div>
+    <div class="nums rows">${nums}</div>
+    <div class="area"><div class="cells"></div><div class="subs"></div><div class="fx"></div></div></div><div class="size ltr"></div>`);
+  const cells = $(side).querySelector(".cells");
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const b = document.createElement("button");
+      b.className = "cell";
+      b.setAttribute("aria-label", `שורה ${r} עמודה ${c}`);
+      if (side === "mine") b.onclick = () => clickMine(r, c);
+      else b.disabled = true;
+      cells.appendChild(b);
+    }
+  }
+}
+
+function drawBoard(side, fleet, shots, showAll) {
+  const el = $(side);
+  el.querySelector(".subs").innerHTML = fleet.filter(s => showAll || sunk(s, shots)).map(subSvg).join("");
+  el.querySelector(".fx").innerHTML = Object.keys(shots).map(k => {
+    const [r, c] = k.split(",").map(Number);
+    const pos = `style="left:${c * 20}%;top:${r * 20}%"`;
+    const fresh = seen.has(side + k) ? "" : "new";
+    seen.add(side + k);
+    return shots[k] === "hit"
+      ? `<div class="boom ${fresh}" ${pos}>💥</div>`
+      : `<div class="sea ${fresh}" ${pos}>${WAVES}<span>אין כאן צוללת</span></div>`;
+  }).join("");
+}
+
+function codeText() {
+  const l = S.last;
+  const call = l ? `\n\n// ${l.who}\nbool hit = IsHit(${l.board}, ${l.r}, ${l.c});   // ${l.hit}` : "";
+  return `static bool IsHit(int[,] board, int row, int col)
+{
+    return board[row, col] == 1;
+}${call}`;
+}
+
+function render() {
+  const p = S.phase;
+  $("practice").className = S.mode === "practice" ? "on" : "";
+  $("real").className = S.mode === "real" ? "on" : "";
+  $("codeBtn").textContent = S.code ? "בלי קוד" : "עם קוד";
+  $("setup").hidden = p !== "setup" && p !== "manual";
+  $("go").hidden = p === "manual";
+  $("rotate").hidden = p !== "manual";
+  $("rotate").textContent = S.vert ? "כיוון: לאורך ↕" : "כיוון: לרוחב ↔";
+  $("fire").hidden = p !== "me" && p !== "wait";
+  $("msg").textContent = S.msg;
+  $("error").hidden = !S.outside;
+  if (S.outside) {
+    $("error").innerHTML = `⛔ שגיאה! אין מקום <span class="ltr">board[${S.outside.join(", ")}]</span> במערך
+      <small>גודל המערך ${N}×${N}: שורות 0 עד ${N - 1}, עמודות 0 עד ${N - 1}</small>`;
+  }
+  $("pc").classList.toggle("outside", !!S.outside);
+  $("pc").querySelector(".size").textContent = S.outside ? `int[,] computerBoard = new int[${N}, ${N}];` : "";
+
+  const banners = {
+    setup: "הצוללות שלנו: 2, 3, 2. מוכנים?",
+    manual: `לחצו על המשבצת שבה מתחילה צוללת באורך ${SIZES[S.mine.length]}`,
+    me: "התור שלנו: לאן יורים?",
+    wait: "טורפדו בדרך...",
+    pc: S.target && `המחשב יורה: <span class="ltr call">board[${S.target[0]}, ${S.target[1]}]</span>`,
+    over: S.winner === "me" ? "🏆 ניצחנו!" : "המחשב ניצח. עוד סיבוב?"
+  };
+  $("banner").innerHTML = banners[p];
+
+  $("turbo").disabled = S.turbo || p === "over";
+  $("win").hidden = p !== "over" || S.closed;
+  $("win").querySelector("h2").textContent = S.winner === "me" ? "ניצחנו!" : "המחשב ניצח!";
+  $("mine").classList.toggle("target", p === "pc" || p === "manual");
+  drawBoard("mine", S.mine, S.onMine, true);
+  drawBoard("pc", S.pc, S.onPc, S.mode === "practice" || p === "over");
+  $("code").hidden = !S.code;
+  $("code").querySelector("pre").textContent = codeText();
+}
+
+function place(r, c) {
+  const s = { len: SIZES[S.mine.length], r, c, vert: S.vert };
+  if (!fits(S.mine, s)) {
+    S.msg = "אין מקום כאן: הצוללת יוצאת מהלוח או עולה על צוללת אחרת";
+  } else {
+    S.mine.push(s);
+    S.msg = "";
+    if (S.mine.length === SIZES.length) S.phase = "setup";
+  }
+  render();
+}
+
+function clickMine(r, c) {
+  if (S.phase === "manual") return place(r, c);
+  if (S.phase !== "pc") return;
+  const [tr, tc] = S.target;
+  if (r !== tr || c !== tc) {
+    S.msg = `לחצתם על שורה ${r}, עמודה ${c}. המחשב אמר שורה ${tr}, עמודה ${tc}`;
+    return render();
+  }
+  const hit = hitAt(S.mine, r, c);
+  S.onMine[key(r, c)] = hit ? "hit" : "miss";
+  S.last = { who: "computer", board: "myBoard", r, c, hit };
+  S.msg = hit ? "פגעו בנו! 💥" : "החטאה של המחשב 🌊";
+  S.target = null;
+  if (allSunk(S.mine, S.onMine)) {
+    S.phase = "over";
+    S.winner = "pc";
+  } else {
+    S.phase = "me";
+  }
+  render();
+  if (S.phase === "me") $("row").focus();
+}
+
+function pickTarget(fleet, shots) {
+  const free = (r, c) => r >= 0 && r < N && c >= 0 && c < N && !shots[key(r, c)];
+  const near = [];
+  // keep hunting around hits on submarines that are still afloat
+  for (const s of fleet.filter(s => !sunk(s, shots))) {
+    for (const [r, c] of cellsOf(s).filter(p => shots[key(...p)])) {
+      near.push(...[[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(p => free(...p)));
+    }
+  }
+  if (near.length) return near[rand(near.length)];
+  const all = [];
+  for (let r = 0; r < N; r++)
+    for (let c = 0; c < N; c++)
+      if (free(r, c)) all.push([r, c]);
+  return all[rand(all.length)];
+}
+
+$("fire").onsubmit = e => {
+  e.preventDefault();
+  if (S.phase !== "me") return;
+  const row = $("row").value, col = $("col").value;
+  S.outside = null;
+  if (!/^-?\d+$/.test(row) || !/^-?\d+$/.test(col)) {
+    S.msg = "כתבו מספר שורה ומספר עמודה";
+    return render();
+  }
+  const r = +row, c = +col;
+  if (r < 0 || r >= N || c < 0 || c >= N) {
+    S.outside = [r, c];
+    S.msg = "";
+    render();
+    return clearShot();
+  }
+  if (S.onPc[key(r, c)]) {
+    S.msg = "כבר ירינו לשם";
+    render();
+    return clearShot();
+  }
+  S.phase = "wait";
+  S.msg = "";
+  $("row").value = $("col").value = "";
+  render();
+  const game = S;
+  setTimeout(() => shoot(game, r, c), S.turbo ? 100 : 500);
+};
+
+function shoot(game, r, c) {
+  if (game !== S) return;
+  const hit = hitAt(S.pc, r, c);
+  S.onPc[key(r, c)] = hit ? "hit" : "miss";
+  S.last = { who: "us", board: "computerBoard", r, c, hit };
+  S.msg = hit ? "פגיעה! 💥" : "אין כאן צוללת 🌊";
+  if (allSunk(S.pc, S.onPc)) {
+    S.phase = "over";
+    S.winner = "me";
+    return render();
+  }
+  render();
+  setTimeout(() => computerTurn(game), S.turbo ? 100 : 1300);
+}
+
+function computerTurn(game) {
+  if (game !== S) return;
+  S.target = pickTarget(S.mine, S.onMine);
+  S.phase = "pc";
+  render();
+}
+
+function clearShot() {
+  $("row").value = $("col").value = "";
+  $("row").focus();
+}
+
+for (const id of ["row", "col"]) {
+  $(id).oninput = () => {
+    const v = $(id).value.replace(/[^\d-]/g, "").replace(/(?!^)-/g, "");
+    $(id).value = v;
+    if (v && S.outside) { S.outside = null; render(); }
+    if (id === "row" && /\d$/.test(v)) $("col").focus();
+  };
+}
+$("col").onkeydown = e => {
+  if (e.key === "Backspace" && !$("col").value) $("row").focus();
+};
+
+function autoPlay(game) {
+  if (game !== S || S.phase === "over") return;
+  if (S.phase === "me") {
+    const row = $("row").value, col = $("col").value;
+    if (!row) {
+      S.aim = pickTarget(S.pc, S.onPc);
+      $("row").value = S.aim[0];
+    } else if (!col) {
+      $("col").value = S.aim[1];
+    } else {
+      $("fire").requestSubmit();
+    }
+  } else if (S.phase === "pc") {
+    clickMine(...S.target);
+  }
+  setTimeout(() => autoPlay(game), 100);
+}
+
+$("turbo").onclick = () => {
+  if (S.phase === "manual") S.mine = randomFleet();
+  if (S.phase === "manual" || S.phase === "setup") S.phase = "me";
+  S.turbo = true;
+  S.outside = null;
+  S.msg = "";
+  $("row").value = $("col").value = "";
+  render();
+  autoPlay(S);
+};
+$("again").onclick = () => $("restart").click();
+$("close").onclick = () => { S.closed = true; render(); };
+$("practice").onclick = () => { S.mode = "practice"; render(); };
+$("real").onclick = () => { S.mode = "real"; render(); };
+$("codeBtn").onclick = () => { S.code = !S.code; render(); };
+$("restart").onclick = () => { S = newGame(S.mode); seen.clear(); render(); };
+$("shuffle").onclick = () => { S.mine = randomFleet(); S.phase = "setup"; S.msg = ""; render(); };
+$("manual").onclick = () => { S.mine = []; S.phase = "manual"; S.msg = ""; render(); };
+$("rotate").onclick = () => { S.vert = !S.vert; render(); };
+$("go").onclick = () => { S.phase = "me"; S.msg = ""; render(); $("row").focus(); };
+$("copy").onclick = () => navigator.clipboard.writeText(codeText())
+  .then(() => $("copy").textContent = "הועתק ✓")
+  .catch(() => $("copy").textContent = "סמנו והעתיקו ידנית");
+
+function start() {
+  $("win").querySelector(".rain").innerHTML = Array.from({ length: 30 }, (_, i) =>
+    `<span class="drop" style="left:${i * 3.3}%;animation-delay:${-rand(26) / 10}s">${["🎉", "🎊", "⭐", "🥳"][i % 4]}</span>`).join("");
+  buildBoard("mine");
+  buildBoard("pc");
+  S = newGame();
+  render();
+}
+
+start();
+</script>
+</body>
+</html>
